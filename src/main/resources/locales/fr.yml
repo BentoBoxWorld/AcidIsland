@@ -3,17 +3,21 @@ acidisland:
   sign:
     line0: "<dark_blue>AcidIsland"
     line1: "[name]"
-    line2: L'eau est acide!
-    line3: "Faites attention! <red><3"
+    line2: "Eau acide !"
+    line3: "Fais gaffe ! <red><3"
   purified-water:
     lore-acid: "<red>Eau acide"
     lore-purified: "<green>Eau purifiée"
   geyser:
+    # Envoyé au joueur qui a jeté un objet dans le bassin d'une cheminée de soufre.
+    # Retire la balise [actionbar] pour les envoyer dans le chat à la place.
     offering: "[actionbar]<dark_aqua>La cheminée siffle et engloutit <yellow>[item]</yellow>."
     offering-channel: "[actionbar]<dark_aqua>La cheminée siffle et engloutit <yellow>[item]</yellow> <gray>([channel])"
-    churning: "[actionbar]<dark_aqua>La cheminée bouillonne et commence à enfler..."
-    payout: "[actionbar]<gold>Le géyser érupte et répond à vos offrandes."
-    payout-channel: "[actionbar]<gold>Le géyser érupte, répondant au <yellow>[channel]</yellow> en retour."
+    churning: "[actionbar]<dark_aqua>La cheminée bouillonne et commence à gonfler..."
+    payout: "[actionbar]<gold>Le geyser entre en éruption et répond à tes offrandes."
+    payout-channel: "[actionbar]<gold>Le geyser entre en éruption et te rend la pareille en <yellow>[channel]</yellow>."
+    # Noms des catégories de récompenses de geyser-loot.yml. Une catégorie absente
+    # d'ici garde le nom de sa clé brute.
     channels:
       gems: "gemmes"
       nether: "feu"
