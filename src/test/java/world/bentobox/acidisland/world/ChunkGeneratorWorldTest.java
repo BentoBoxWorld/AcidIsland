@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -81,17 +83,36 @@ public class ChunkGeneratorWorldTest {
     }
 
     /**
-     * Vents are placed by the populator, never by noise generation.
+     * Vents are placed by the populator, never by the generator.
      */
     @Test
-    void testGenerateNoiseNoSulfurVent() {
+    void testGenerateSurfaceNoSulfurVent() {
         cg = new ChunkGeneratorWorld(addon);
         WorldInfo worldInfo = mock(WorldInfo.class);
         when(worldInfo.getEnvironment()).thenReturn(Environment.NORMAL);
         when(worldInfo.getMinHeight()).thenReturn(-64);
         ChunkData chunkData = mock(ChunkData.class);
-        assertDoesNotThrow(() -> cg.generateNoise(worldInfo, new Random(42), 0, 0, chunkData));
+        assertDoesNotThrow(() -> cg.generateSurface(worldInfo, new Random(42), 0, 0, chunkData));
         verify(chunkData, never()).setBlock(anyInt(), anyInt(), anyInt(), eq(Material.MAGMA_BLOCK));
+    }
+
+    /**
+     * From Minecraft 26.4 solid blocks placed in the noise stage turn into stone, so the
+     * sea and floor must be placed in the surface stage.
+     */
+    @Test
+    void testBlocksArePlacedInSurfaceStage() {
+        settings.setOceanFloor(true);
+        cg = new ChunkGeneratorWorld(addon);
+        WorldInfo worldInfo = mock(WorldInfo.class);
+        when(worldInfo.getEnvironment()).thenReturn(Environment.NORMAL);
+        when(worldInfo.getMinHeight()).thenReturn(-64);
+        ChunkData chunkData = mock(ChunkData.class);
+        cg.generateNoise(worldInfo, new Random(42), 0, 0, chunkData);
+        verifyNoInteractions(chunkData);
+        cg.generateSurface(worldInfo, new Random(42), 0, 0, chunkData);
+        verify(chunkData).setRegion(0, -63, 0, 16, settings.getSeaHeight() + 1, 16, settings.getWaterBlock());
+        verify(chunkData, atLeastOnce()).setRegion(0, -64, 0, 16, -63, 16, Material.BEDROCK);
     }
 
 }
