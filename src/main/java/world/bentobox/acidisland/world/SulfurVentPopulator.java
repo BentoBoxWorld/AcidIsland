@@ -19,9 +19,9 @@ import world.bentobox.acidisland.AcidIsland;
  * Minecraft 26.2+ only - does nothing on older servers.
  * <p>
  * Vents are placed by a populator rather than in
- * {@link ChunkGeneratorWorld#generateNoise} because populators run after vanilla
+ * {@link ChunkGeneratorWorld#generateSurface} because populators run after vanilla
  * decoration. From Minecraft 26.3, biome features such as the sulfur caves
- * decorations overwrite blocks set during noise generation, which replaced the
+ * decorations overwrite blocks set by the generator, which replaced the
  * potent sulfur cap and orphaned its block entity.
  */
 public class SulfurVentPopulator extends BlockPopulator {
