@@ -87,6 +87,7 @@ jobs:
             26.2
             26.3
             26.4
+            26.4.1
 
           # Path to the built JAR
           files: target/AcidIsland-${{ github.event.release.tag_name || inputs.tag }}.jar
