@@ -1,20 +1,26 @@
 package world.bentobox.acidisland.world;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Random;
 
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.World.Environment;
 import org.bukkit.generator.ChunkGenerator.ChunkData;
+import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.WorldInfo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +50,7 @@ public class ChunkGeneratorWorldTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.mock();
+        MockBukkit.mock(new SulfurServerMock());
         // Settings
         settings = new AISettings();
         when(addon.getSettings()).thenReturn(settings);
@@ -66,27 +72,47 @@ public class ChunkGeneratorWorldTest {
 
     /**
      * Test method for {@link world.bentobox.acidisland.world.ChunkGeneratorWorld#getDefaultPopulators(org.bukkit.World)}.
-     * POTENT_SULFUR does not exist on this test classpath, so there is no sulfur vent populator.
+     * The 26.3 API on this classpath supports sulfur vents, so the vent populator is installed.
      */
     @Test
     void testGetDefaultPopulatorsWorld() {
         cg = new ChunkGeneratorWorld(addon);
-        assertTrue(cg.getDefaultPopulators(mock(World.class)).isEmpty());
+        List<BlockPopulator> populators = cg.getDefaultPopulators(mock(World.class));
+        assertEquals(1, populators.size());
+        assertInstanceOf(SulfurVentPopulator.class, populators.get(0));
     }
 
     /**
-     * Sulfur vents require Minecraft 26.2 or later. POTENT_SULFUR does not exist on
-     * this test classpath, so generation must succeed without placing any vent blocks.
+     * Vents are placed by the populator, never by the generator.
      */
     @Test
-    void testGenerateNoiseNoSulfurVentOnOldServer() {
+    void testGenerateSurfaceNoSulfurVent() {
         cg = new ChunkGeneratorWorld(addon);
         WorldInfo worldInfo = mock(WorldInfo.class);
         when(worldInfo.getEnvironment()).thenReturn(Environment.NORMAL);
         when(worldInfo.getMinHeight()).thenReturn(-64);
         ChunkData chunkData = mock(ChunkData.class);
-        assertDoesNotThrow(() -> cg.generateNoise(worldInfo, new Random(42), 0, 0, chunkData));
+        assertDoesNotThrow(() -> cg.generateSurface(worldInfo, new Random(42), 0, 0, chunkData));
         verify(chunkData, never()).setBlock(anyInt(), anyInt(), anyInt(), eq(Material.MAGMA_BLOCK));
+    }
+
+    /**
+     * From Minecraft 26.4 solid blocks placed in the noise stage turn into stone, so the
+     * sea and floor must be placed in the surface stage.
+     */
+    @Test
+    void testBlocksArePlacedInSurfaceStage() {
+        settings.setOceanFloor(true);
+        cg = new ChunkGeneratorWorld(addon);
+        WorldInfo worldInfo = mock(WorldInfo.class);
+        when(worldInfo.getEnvironment()).thenReturn(Environment.NORMAL);
+        when(worldInfo.getMinHeight()).thenReturn(-64);
+        ChunkData chunkData = mock(ChunkData.class);
+        cg.generateNoise(worldInfo, new Random(42), 0, 0, chunkData);
+        verifyNoInteractions(chunkData);
+        cg.generateSurface(worldInfo, new Random(42), 0, 0, chunkData);
+        verify(chunkData).setRegion(0, -63, 0, 16, settings.getSeaHeight() + 1, 16, settings.getWaterBlock());
+        verify(chunkData, atLeastOnce()).setRegion(0, -64, 0, 16, -63, 16, Material.BEDROCK);
     }
 
 }
