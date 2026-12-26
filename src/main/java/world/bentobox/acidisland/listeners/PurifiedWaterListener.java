@@ -523,7 +523,7 @@ public class PurifiedWaterListener implements Listener {
 
     private void saveCauldronYaml() {
         try {
-            cauldronDataFile.getParentFile().mkdirs();
+            // save() creates any missing parent directories
             cauldronYaml.save(cauldronDataFile);
         } catch (IOException ex) {
             addon.logError("Could not save cauldron purity data: " + ex.getMessage());
