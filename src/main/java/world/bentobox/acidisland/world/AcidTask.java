@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.World.Environment;
 import org.bukkit.entity.Animals;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -80,11 +81,14 @@ public class AcidTask {
     }
 
     private void addToBurnList(Entity e, Map<Entity, Long> burnList) {
-        if ((e instanceof Monster || e instanceof MagmaCube) && addon.getSettings().getAcidDamageMonster() > 0D) {
-            burnList.put(e, (long) addon.getSettings().getAcidDamageMonster());
-        } else if (e instanceof Animals && addon.getSettings().getAcidDamageAnimal() > 0D
+        Environment environment = e.getWorld().getEnvironment();
+        int monsterDamage = addon.getSettings().getAcidDamageMonster(environment);
+        int animalDamage = addon.getSettings().getAcidDamageAnimal(environment);
+        if ((e instanceof Monster || e instanceof MagmaCube) && monsterDamage > 0) {
+            burnList.put(e, (long) monsterDamage);
+        } else if (e instanceof Animals && animalDamage > 0
                 && (!e.getType().equals(EntityType.CHICKEN) || addon.getSettings().isAcidDamageChickens())) {
-            burnList.put(e, (long) addon.getSettings().getAcidDamageAnimal());
+            burnList.put(e, (long) animalDamage);
         } else if (addon.getSettings().getAcidDestroyItemTime() > 0 && e instanceof Item) {
             burnList.put(e, System.currentTimeMillis());
         }

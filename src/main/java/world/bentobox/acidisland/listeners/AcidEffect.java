@@ -119,7 +119,7 @@ public class AcidEffect implements Listener {
     }
 
     private boolean isExemptFromAcid(Player player) {
-        return (addon.getSettings().getAcidRainDamage() == 0 && addon.getSettings().getAcidDamage() == 0)
+        return (addon.getSettings().getAcidRainDamage() == 0 && getAcidDamage(player) == 0)
                 || player.isDead()
                 || player.getGameMode().equals(GameMode.CREATIVE)
                 || player.getGameMode().equals(GameMode.SPECTATOR)
@@ -127,6 +127,14 @@ public class AcidEffect implements Listener {
                 || !Util.sameWorld(addon.getOverWorld(), player.getWorld())
                 || (!player.isOp() && player.hasPermission("acidisland.mod.noburn"))
                 || (player.isOp() && !addon.getSettings().isAcidDamageOp());
+    }
+
+    /**
+     * @param player player
+     * @return acid damage in the world the player is in
+     */
+    private int getAcidDamage(Player player) {
+        return addon.getSettings().getAcidDamage(player.getWorld().getEnvironment());
     }
 
     private void handleRainExposure(Player player) {
@@ -206,13 +214,14 @@ public class AcidEffect implements Listener {
             burningPlayers.remove(player);
             return true;
         } else if (burningPlayers.containsKey(player) && burningPlayers.get(player) < System.currentTimeMillis()) {
-            double protection = addon.getSettings().getAcidDamage() * getDamageReduced(player);
+            int acidDamage = getAcidDamage(player);
+            double protection = acidDamage * getDamageReduced(player);
 
             User user = User.getInstance(player);
             // Get the percentage reduction and ensure the value is between 0 and 100
             double percent = (100 - Math.clamp(user.getPermissionValue("acidisland.protection.acid", 0), 0, 100)) / 100D;
 
-            double totalDamage = Math.max(0, addon.getSettings().getAcidDamage() - protection) * percent;
+            double totalDamage = Math.max(0, acidDamage - protection) * percent;
 
             AcidEvent event = new AcidEvent(player, totalDamage, protection, addon.getSettings().getAcidEffects());
             addon.getServer().getPluginManager().callEvent(event);

@@ -29,6 +29,18 @@ acid:
       animal: 5
       # Destroy items after this many seconds in acid. 0 = do not destroy items
       item: 0
+      # Acid damage in the Nether. -1 = same as the overworld values above, 0 = no damage.
+      # Added since 2.2.1.
+      nether:
+        player: -1
+        monster: -1
+        animal: -1
+      # Acid damage in the End. -1 = same as the overworld values above, 0 = no damage.
+      # Added since 2.2.1.
+      end:
+        player: -1
+        monster: -1
+        animal: -1
     # Damage from acid rain (and snow, if toggled on).
     rain: 1
     # Damage from acid snow

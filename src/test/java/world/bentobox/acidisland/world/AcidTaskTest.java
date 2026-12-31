@@ -23,12 +23,15 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.World.Environment;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Cod;
+import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Skeleton;
 import org.bukkit.entity.Squid;
 import org.bukkit.inventory.EntityEquipment;
@@ -41,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -326,4 +330,48 @@ public class AcidTaskTest {
         verify(e, never()).remove();
     }
 
+    /**
+     * Test that mobs take the damage of the world they are in.
+     */
+    @Test
+    void testFindEntitiesDamagePerWorld() {
+        settings.setAcidDamageMonsterNether(4);
+        settings.setAcidDamageAnimalNether(3);
+        settings.setAcidDamageMonsterEnd(0);
+        when(nether.getEnvironment()).thenReturn(Environment.NETHER);
+        when(end.getEnvironment()).thenReturn(Environment.THE_END);
+        LivingEntity skeleton = mockMob(Skeleton.class, EntityType.SKELETON, world);
+        LivingEntity netherSkeleton = mockMob(Skeleton.class, EntityType.SKELETON, nether);
+        LivingEntity netherCow = mockMob(Cow.class, EntityType.COW, nether);
+        LivingEntity endSkeleton = mockMob(Skeleton.class, EntityType.SKELETON, end);
+        LivingEntity endCow = mockMob(Cow.class, EntityType.COW, end);
+        when(nether.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
+        when(end.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
+        when(world.getEntities()).thenReturn(List.of(skeleton));
+        when(nether.getEntities()).thenReturn(List.of(netherSkeleton, netherCow));
+        when(end.getEntities()).thenReturn(List.of(endSkeleton, endCow));
+
+        at.findEntities();
+        ArgumentCaptor<Runnable> captor = ArgumentCaptor.forClass(Runnable.class);
+        verify(scheduler).runTask(any(), captor.capture());
+        captor.getValue().run();
+
+        verify(skeleton).damage(10D);
+        verify(netherSkeleton).damage(4D);
+        verify(netherCow).damage(3D);
+        verify(endSkeleton, never()).damage(anyDouble());
+        verify(endCow).damage(10D);
+    }
+
+    private <T extends LivingEntity> T mockMob(Class<T> clazz, EntityType type, World w) {
+        T mob = mock(clazz);
+        when(mob.getType()).thenReturn(type);
+        when(mob.getLocation()).thenReturn(l);
+        when(mob.getWorld()).thenReturn(w);
+        AttributeInstance armor = mock(AttributeInstance.class);
+        when(mob.getAttribute(any())).thenReturn(armor);
+        EntityEquipment equipment = mock(EntityEquipment.class);
+        when(mob.getEquipment()).thenReturn(equipment);
+        return mob;
+    }
 }

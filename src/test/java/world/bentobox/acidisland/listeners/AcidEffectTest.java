@@ -165,7 +165,7 @@ public class AcidEffectTest {
         // Settings
         when(settings.getAcidDestroyItemTime()).thenReturn(0L);
         when(settings.getAcidRainDamage()).thenReturn(10);
-        when(settings.getAcidDamage()).thenReturn(10);
+        when(settings.getAcidDamage(any())).thenReturn(10);
         when(settings.getAcidDamageDelay()).thenReturn(60L);
 
         // Players Manager
@@ -438,7 +438,7 @@ public class AcidEffectTest {
     @Test
     void testOnPlayerMoveNoAcidDamage() {
         when(settings.getAcidRainDamage()).thenReturn(0);
-        when(settings.getAcidDamage()).thenReturn(0);
+        when(settings.getAcidDamage(any())).thenReturn(0);
         PlayerMoveEvent e = new PlayerMoveEvent(player, from, to);
         ae.onPlayerMove(e);
         verify(settings, never()).getAcidDamageDelay();
@@ -840,4 +840,25 @@ public class AcidEffectTest {
         assertEquals(0.32, a, 0.001);
     }
 
+    /**
+     * Test that the damage is the one of the world the player is in.
+     */
+    @Test
+    void testContinuouslyHurtPlayerDamagePerWorld() {
+        AttributeInstance value = mock(AttributeInstance.class);
+        when(player.getAttribute(Attribute.ARMOR)).thenReturn(value);
+        when(player.getEquipment()).thenReturn(mock(EntityEquipment.class));
+        when(addon.getServer()).thenReturn(server);
+        when(server.getPluginManager()).thenReturn(pim);
+        when(settings.getAcidDamageDelay()).thenReturn(-1L);
+        when(settings.getAcidDamage(Environment.NETHER)).thenReturn(4);
+        ae.onPlayerMove(new PlayerMoveEvent(player, from, to));
+
+        assertFalse(ae.continuouslyHurtPlayer(player));
+        verify(player).damage(10D);
+
+        when(world.getEnvironment()).thenReturn(Environment.NETHER);
+        assertFalse(ae.continuouslyHurtPlayer(player));
+        verify(player).damage(4D);
+    }
 }

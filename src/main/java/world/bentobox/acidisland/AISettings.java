@@ -11,6 +11,7 @@ import java.util.Set;
 import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.World.Environment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.potion.PotionEffectType;
 
@@ -82,6 +83,26 @@ public class AISettings implements WorldSettings {
     @ConfigComment("Destroy items after this many seconds in acid. 0 = do not destroy items")
     @ConfigEntry(path = "acid.damage.acid.item")
     private long acidDestroyItemTime = 0;
+
+    @ConfigComment("Acid damage in the Nether. -1 = same as the overworld values above, 0 = no damage.")
+    @ConfigEntry(path = "acid.damage.acid.nether.player", since = "2.2.1")
+    private int acidDamageNether = -1;
+
+    @ConfigEntry(path = "acid.damage.acid.nether.monster", since = "2.2.1")
+    private int acidDamageMonsterNether = -1;
+
+    @ConfigEntry(path = "acid.damage.acid.nether.animal", since = "2.2.1")
+    private int acidDamageAnimalNether = -1;
+
+    @ConfigComment("Acid damage in the End. -1 = same as the overworld values above, 0 = no damage.")
+    @ConfigEntry(path = "acid.damage.acid.end.player", since = "2.2.1")
+    private int acidDamageEnd = -1;
+
+    @ConfigEntry(path = "acid.damage.acid.end.monster", since = "2.2.1")
+    private int acidDamageMonsterEnd = -1;
+
+    @ConfigEntry(path = "acid.damage.acid.end.animal", since = "2.2.1")
+    private int acidDamageAnimalEnd = -1;
 
     @ConfigComment("Damage from acid rain (and snow, if toggled on).")
     @ConfigEntry(path = "acid.damage.rain")
@@ -763,6 +784,75 @@ public class AISettings implements WorldSettings {
         return acidDamageAnimal;
     }
     /**
+     * @return the acidDamageNether, negative means same as the overworld
+     */
+    public int getAcidDamageNether() {
+        return acidDamageNether;
+    }
+    /**
+     * @return the acidDamageMonsterNether, negative means same as the overworld
+     */
+    public int getAcidDamageMonsterNether() {
+        return acidDamageMonsterNether;
+    }
+    /**
+     * @return the acidDamageAnimalNether, negative means same as the overworld
+     */
+    public int getAcidDamageAnimalNether() {
+        return acidDamageAnimalNether;
+    }
+    /**
+     * @return the acidDamageEnd, negative means same as the overworld
+     */
+    public int getAcidDamageEnd() {
+        return acidDamageEnd;
+    }
+    /**
+     * @return the acidDamageMonsterEnd, negative means same as the overworld
+     */
+    public int getAcidDamageMonsterEnd() {
+        return acidDamageMonsterEnd;
+    }
+    /**
+     * @return the acidDamageAnimalEnd, negative means same as the overworld
+     */
+    public int getAcidDamageAnimalEnd() {
+        return acidDamageAnimalEnd;
+    }
+    /**
+     * Get the acid damage for players in a world
+     * @param environment environment of the world
+     * @return acid damage
+     */
+    public int getAcidDamage(Environment environment) {
+        return damageFor(environment, acidDamage, acidDamageNether, acidDamageEnd);
+    }
+    /**
+     * Get the acid damage for monsters in a world
+     * @param environment environment of the world
+     * @return acid damage
+     */
+    public int getAcidDamageMonster(Environment environment) {
+        return damageFor(environment, acidDamageMonster, acidDamageMonsterNether, acidDamageMonsterEnd);
+    }
+    /**
+     * Get the acid damage for animals in a world
+     * @param environment environment of the world
+     * @return acid damage
+     */
+    public int getAcidDamageAnimal(Environment environment) {
+        return damageFor(environment, acidDamageAnimal, acidDamageAnimalNether, acidDamageAnimalEnd);
+    }
+    private int damageFor(Environment environment, int overworld, int nether, int end) {
+        int damage = overworld;
+        if (environment == Environment.NETHER) {
+            damage = nether;
+        } else if (environment == Environment.THE_END) {
+            damage = end;
+        }
+        return damage < 0 ? overworld : damage;
+    }
+    /**
      * @return the acidDamageDelay
      */
     public long getAcidDamageDelay() {
@@ -1382,6 +1472,42 @@ public class AISettings implements WorldSettings {
      */
     public void setAcidDamageMonster(int acidDamageMonster) {
         this.acidDamageMonster = acidDamageMonster;
+    }
+    /**
+     * @param acidDamageNether the acidDamageNether to set, negative means same as the overworld
+     */
+    public void setAcidDamageNether(int acidDamageNether) {
+        this.acidDamageNether = acidDamageNether;
+    }
+    /**
+     * @param acidDamageMonsterNether the acidDamageMonsterNether to set, negative means same as the overworld
+     */
+    public void setAcidDamageMonsterNether(int acidDamageMonsterNether) {
+        this.acidDamageMonsterNether = acidDamageMonsterNether;
+    }
+    /**
+     * @param acidDamageAnimalNether the acidDamageAnimalNether to set, negative means same as the overworld
+     */
+    public void setAcidDamageAnimalNether(int acidDamageAnimalNether) {
+        this.acidDamageAnimalNether = acidDamageAnimalNether;
+    }
+    /**
+     * @param acidDamageEnd the acidDamageEnd to set, negative means same as the overworld
+     */
+    public void setAcidDamageEnd(int acidDamageEnd) {
+        this.acidDamageEnd = acidDamageEnd;
+    }
+    /**
+     * @param acidDamageMonsterEnd the acidDamageMonsterEnd to set, negative means same as the overworld
+     */
+    public void setAcidDamageMonsterEnd(int acidDamageMonsterEnd) {
+        this.acidDamageMonsterEnd = acidDamageMonsterEnd;
+    }
+    /**
+     * @param acidDamageAnimalEnd the acidDamageAnimalEnd to set, negative means same as the overworld
+     */
+    public void setAcidDamageAnimalEnd(int acidDamageAnimalEnd) {
+        this.acidDamageAnimalEnd = acidDamageAnimalEnd;
     }
     /**
      * @param acidDamageOp the acidDamageOp to set
