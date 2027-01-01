@@ -9,6 +9,7 @@ import java.util.List;
 
 import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
+import org.bukkit.World.Environment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.AfterEach;
@@ -1241,5 +1242,34 @@ public class AISettingsTest {
         s.setStructureSettings(java.util.Map.of("monument", false, "trial_chambers", true));
         assertFalse(s.getStructureSettings().get("monument"));
         assertTrue(s.getStructureSettings().get("trial_chambers"));
+    }
+
+    @Test
+    void testAcidDamageSameInAllWorldsByDefault() {
+        for (Environment env : Environment.values()) {
+            assertEquals(s.getAcidDamage(), s.getAcidDamage(env));
+            assertEquals(s.getAcidDamageMonster(), s.getAcidDamageMonster(env));
+            assertEquals(s.getAcidDamageAnimal(), s.getAcidDamageAnimal(env));
+        }
+    }
+
+    @Test
+    void testAcidDamagePerWorld() {
+        s.setAcidDamageNether(15);
+        s.setAcidDamageEnd(0);
+        s.setAcidDamageMonsterNether(16);
+        s.setAcidDamageMonsterEnd(17);
+        s.setAcidDamageAnimalNether(18);
+        s.setAcidDamageAnimalEnd(19);
+
+        assertEquals(10, s.getAcidDamage(Environment.NORMAL));
+        assertEquals(15, s.getAcidDamage(Environment.NETHER));
+        assertEquals(0, s.getAcidDamage(Environment.THE_END));
+        assertEquals(5, s.getAcidDamageMonster(Environment.NORMAL));
+        assertEquals(16, s.getAcidDamageMonster(Environment.NETHER));
+        assertEquals(17, s.getAcidDamageMonster(Environment.THE_END));
+        assertEquals(1, s.getAcidDamageAnimal(Environment.NORMAL));
+        assertEquals(18, s.getAcidDamageAnimal(Environment.NETHER));
+        assertEquals(19, s.getAcidDamageAnimal(Environment.THE_END));
     }
 }

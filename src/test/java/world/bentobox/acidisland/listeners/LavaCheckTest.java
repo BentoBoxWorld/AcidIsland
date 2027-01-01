@@ -11,6 +11,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.World.Environment;
 import org.bukkit.block.Block;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.inventory.PlayerInventory;
@@ -204,5 +205,20 @@ public class LavaCheckTest {
         verify(world, never()).playSound(any(Location.class), any(Sound.class), anyFloat(),anyFloat());
     }
 
+    /**
+     * Test that stone is only kept in the world where the acid does no damage.
+     */
+    @Test
+    void testOnCleanstoneGenNoAcidInNether() {
+        settings.setAcidDamageNether(0);
+        BlockFromToEvent e = new BlockFromToEvent(airBlock, block);
 
+        when(world.getEnvironment()).thenReturn(Environment.NETHER);
+        lc.onCleanstoneGen(e);
+        verify(scheduler, never()).runTask(any(), any(Runnable.class));
+
+        when(world.getEnvironment()).thenReturn(Environment.NORMAL);
+        lc.onCleanstoneGen(e);
+        verify(scheduler).runTask(any(), any(Runnable.class));
+    }
 }

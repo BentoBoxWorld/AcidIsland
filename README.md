@@ -24,7 +24,7 @@ Instead of falling you must contend with acid water when expanding your island, 
 ## Features
 
 ### The acid sea
-* The ocean damages players, mobs and items. Damage amounts, potion effects and the delay before burning are all configurable.
+* The ocean damages players, mobs and items. Damage amounts, potion effects and the delay before burning are all configurable. The damage can be different in the Nether and the End.
 * Acid rain (and optionally acid snow) burns players caught in the open.
 * Armour can protect: a helmet against rain, a full set against the acid itself — both off by default.
 * Boats are the way between islands, so the sea is a road as well as a hazard.

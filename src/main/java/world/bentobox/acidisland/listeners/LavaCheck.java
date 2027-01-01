@@ -30,7 +30,7 @@ public class LavaCheck implements Listener {
     public void onCleanstoneGen(BlockFromToEvent e) {
         if (!e.getToBlock().getType().equals(Material.WATER)
                 || !addon.getOverWorld().equals(Util.getWorld(e.getToBlock().getWorld()))
-                || addon.getSettings().getAcidDamage() <= 0) {
+                || addon.getSettings().getAcidDamage(e.getToBlock().getWorld().getEnvironment()) <= 0) {
             return;
         }
         Material prev = e.getToBlock().getType();
